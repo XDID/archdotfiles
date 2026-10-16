@@ -1,8 +1,14 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 
-menu="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 6)
+fi
 
-expr=$(printf "" | $menu -p "Calc ")
+expr=$(printf "" | "$menu" "${menu_args[@]}" -p "Calc ")
 
 [ -z "$expr" ] && exit 0
 

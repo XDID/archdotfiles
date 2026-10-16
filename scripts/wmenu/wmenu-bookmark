@@ -5,28 +5,33 @@ set -euo pipefail
 PROFILE="$HOME/.config/mozilla/firefox/k5rd3x5y.default-release"
 
 TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 
 cp "$PROFILE"/places.sqlite* "$TMP"/
 
-MENU="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 20)
+fi
 
 choice=$(
-sqlite3 -separator '|' "$TMP/places.sqlite" "
-SELECT
-    COALESCE(parent.title, 'Bookmarks'),
-    COALESCE(bookmarks.title, '[No Title]'),
-    places.url
-FROM moz_bookmarks bookmarks
-JOIN moz_places places
-    ON bookmarks.fk = places.id
-LEFT JOIN moz_bookmarks parent
-    ON bookmarks.parent = parent.id
-WHERE places.url IS NOT NULL
-ORDER BY places.frecency DESC;
-" | sort | "$MENU" -p "Bookmarks" -l 20
+    sqlite3 -separator '|' "$TMP/places.sqlite" "
+    SELECT
+        COALESCE(parent.title, 'Bookmarks'),
+        COALESCE(bookmarks.title, '[No Title]'),
+        places.url
+    FROM moz_bookmarks bookmarks
+    JOIN moz_places places
+        ON bookmarks.fk = places.id
+    LEFT JOIN moz_bookmarks parent
+        ON bookmarks.parent = parent.id
+    WHERE places.url IS NOT NULL
+    ORDER BY places.frecency DESC;
+    " | sort | "$menu" "${menu_args[@]}" -p "Bookmarks"
 )
-
-rm -rf "$TMP"
 
 [[ -z "$choice" ]] && exit 0
 

@@ -11,19 +11,20 @@ spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLA
 // foot server autostart
 spawn-sh-at-startup "/home/harunato/.local/bin/foots"
 // gui root auth
-spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+// spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 spawn-sh-at-startup "/usr/bin/xhost +si:localuser:root"
 // emacs server
 // spawn-at-startup "emacs" "--daemon"
 // temp mission for thunderbird got a bug
 spawn-sh-at-startup "/home/harunato/.local/bin/remove-thunderbird"
+spawn-at-startup "/usr/bin/noctalia"
 // wallpaper
-spawn-at-startup "awww-daemon"
-spawn-at-startup "awww-daemon" "-n" "overview"
-spawn-sh-at-startup "$HOME/.local/bin/set_wallpaper"
+// spawn-at-startup "awww-daemon"
+// spawn-at-startup "awww-daemon" "-n" "overview"
+// spawn-sh-at-startup "$HOME/.local/bin/set_wallpaper"
 // bind-monitor
-spawn-sh-at-startup "echo 0411 | sudo -S $HOME/.local/bin/bind-monitor"
+// spawn-sh-at-startup "echo 0411 | sudo -S $HOME/.local/bin/bind-monitor"
 // bar
-spawn-sh-at-startup "waybar -c $HOME/.config/waybar/niri/config.jsonc -s $HOME/.config/waybar/niri/style.css"
+// spawn-sh-at-startup "waybar -c $HOME/.config/waybar/niri/config.jsonc -s $HOME/.config/waybar/niri/style.css"
 // auto focus workspace 1
 spawn-at-startup "niri" "msg" "action" "focus-workspace" "2" // put stash workspace at 1, remove this later when niri implement hide workspace maybe

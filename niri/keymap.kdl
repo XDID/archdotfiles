@@ -2,25 +2,26 @@ binds {
     // #"Applications"
     Mod+Shift+P hotkey-overlay-title="Start foot server" {spawn "/home/harunato/.local/bin/foots";}
     // Mod+Shift+E hotkey-overlay-title="Start emacs server" {spawn-sh "pkill emacs || true && sleep .5 && emacs --daemon";}
-    Mod+Shift+W hotkey-overlay-title="Start waybar" {spawn-sh "$HOME/.local/bin/waybar-switch niri";}
-    Mod+X hotkey-overlay-title="Restart xremap server" { spawn-sh "pgrep xremap && echo 0411 | sudo -S pkill xremap || echo 0411 | sudo -S NIRI_SOCKET=\"$NIRI_SOCKET\" xremap --watch=config,device /home/harunato/.config/xremap/config.yml";}
+    // Mod+Shift+W hotkey-overlay-title="Start waybar" {spawn-sh "$HOME/.local/bin/waybar-switch niri";}
+    Mod+Shift+N hotkey-overlay-title="Start noctalia" {spawn-sh "/usr/bin/noctalia";}
+    Mod+X hotkey-overlay-title="Restart xremap server" { spawn-sh "~/.local/bin/toggle-remap";}
     Mod+T hotkey-overlay-title="Open footclient" { spawn "footclient"; }
     Mod+Return hotkey-overlay-title="Open floatterm" { spawn-sh "$HOME/.local/bin/scratch floatterm"; }
     Mod+M hotkey-overlay-title="Open mail" { spawn "thunderbird"; }
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
     Mod+Shift+B hotkey-overlay-title="Open firefox[private]" { spawn "firefox" "--private-window"; }
     Mod+Backspace hotkey-overlay-title="Open btop" {spawn "footclient" "btop";}
-    // Mod+E hotkey-overlay-title="Open nautilus" {spawn "env" "GSK_RENDERER=gl" "GTK_IM_MODULE=fcitx" "nautilus";}
+    Mod+E hotkey-overlay-title="Open nautilus" {spawn "env" "GSK_RENDERER=gl" "GTK_IM_MODULE=fcitx" "nautilus";}
     // Mod+E hotkey-overlay-title="Open emacs" {spawn "emacsclient" "-nca" "";}
     Mod+S hotkey-overlay-title="Calendar" { spawn "footclient" "calcurse"; }
 
     // #"Wmenu Tweeks"
-    Alt+Space hotkey-overlay-title="Launcher" {spawn-sh "$HOME/.local/bin/wmenu-run-color"; }
+    Alt+Space hotkey-overlay-title="Launcher" {spawn-sh "noctalia msg panel-toggle launcher"; }
     Shift+Alt+E hotkey-overlay-title="Edit config files" {spawn-sh "$HOME/.local/bin/wmenu-edit"; }
-    Shift+Alt+C hotkey-overlay-title="Clipboard manager" {spawn-sh "cliphist list | $HOME/.local/bin/wmenu-color -p \"clip \" -l6 | cliphist decode | wl-copy"; }
+    Shift+Alt+C hotkey-overlay-title="Clipboard manager" {spawn-sh "$HOME/.local/bin/wmenu-clip"; }
     Shift+Alt+S hotkey-overlay-title="Browser search" {spawn-sh "$HOME/.local/bin/wmenu-search";}
     Shift+Alt+B hotkey-overlay-title="Browser bookmark" {spawn-sh "$HOME/.local/bin/wmenu-bookmark";}
-    Shift+Alt+W hotkey-overlay-title="Wallpaper selector" {spawn-sh "$HOME/.local/bin/sway-wallpaper";}
+    Shift+Alt+W hotkey-overlay-title="Wallpaper selector" {spawn-sh "noctalia msg panel-toggle wallpaper";}
     Shift+Alt+P hotkey-overlay-title="Session" {spawn-sh "$HOME/.local/bin/wmenu-session";}
     Shift+Alt+K hotkey-overlay-title="Kill" {spawn-sh "$HOME/.local/bin/wmenu-kill";}
     Shift+Alt+V hotkey-overlay-title="Video" {spawn-sh "$HOME/.local/bin/wmenu-video";}
@@ -37,16 +38,16 @@ binds {
     Shift+Alt+Ctrl+P hotkey-overlay-title="Password" {spawn "passmenu" "--type";}
 
     // #"Media Control"
-    Alt+0 hotkey-overlay-title="Change wallpaper" { spawn-sh "$HOME/.local/bin/set_wallpaper";}
+    Alt+0 hotkey-overlay-title="Change wallpaper" { spawn-sh "noctalia msg wallpaper-random";}
     Alt+Slash hotkey-overlay-title="Toggle color mode" {spawn-sh "$HOME/.local/bin/toggle_dark_mode";}
-    Alt+Equal hotkey-overlay-title="Volume up" { spawn-sh "$HOME/.local/bin/volume up 5"; }
-    Alt+Minus hotkey-overlay-title="Volume down" { spawn-sh "$HOME/.local/bin/volume down 5"; }
-    Alt+Grave hotkey-overlay-title="Mute" { spawn-sh "$HOME/.local/bin/volume toggle"; }
-    Shift+Alt+Equal hotkey-overlay-title="Mpd next" { spawn-sh "mpc next && $HOME/.local/bin/notify"; }
-    Shift+Alt+Minus hotkey-overlay-title="Mpd prev" { spawn "mpc prev && $HOME/.local/bin/notify"; }
-    Shift+Alt+Grave hotkey-overlay-title="Mpd toggle" { spawn "mpc" "toggle"; }
-    Alt+BracketRight hotkey-overlay-title="Brightness up" { spawn-sh "$HOME/.local/bin/brightness up 10" ; }
-    Alt+BracketLeft hotkey-overlay-title="Brightness down" { spawn-sh "$HOME/.local/bin/brightness down 10" ; }
+    // Shift+Alt+Equal hotkey-overlay-title="Mpd next" { spawn-sh "mpc next && $HOME/.local/bin/notify"; }
+    // Shift+Alt+Minus hotkey-overlay-title="Mpd prev" { spawn "mpc prev && $HOME/.local/bin/notify"; }
+    // Shift+Alt+Grave hotkey-overlay-title="Mpd toggle" { spawn "mpc" "toggle"; }
+    Alt+Equal hotkey-overlay-title="Volume up" { spawn-sh "noctalia msg volume-up 5"; }
+    Alt+Minus hotkey-overlay-title="Volume down" { spawn-sh "noctalia msg volume-down 5"; }
+    Alt+Grave hotkey-overlay-title="Mute" { spawn-sh "noctalia msg volume-mute"; }
+    Alt+BracketRight hotkey-overlay-title="Brightness up" { spawn-sh "noctalia msg brightness-up 5"; }
+    Alt+BracketLeft hotkey-overlay-title="Brightness down" { spawn-sh "noctalia msg brightness-down 5" ; }
 
     // #"Window Operation"
     Mod+O hotkey-overlay-title="Overview" repeat=false { toggle-overview; }
@@ -115,24 +116,24 @@ binds {
     Mod+Ctrl+U hotkey-overlay-title="Move to below workspace" { move-column-to-workspace-down; }
     Mod+Ctrl+I hotkey-overlay-title="Move to up Workspace" { move-column-to-workspace-up; }
 
-    Mod+1 hotkey-overlay-title=null { focus-workspace "1"; }
-    Mod+2 hotkey-overlay-title=null { focus-workspace "2"; }
-    Mod+3 hotkey-overlay-title=null { focus-workspace "3"; }
-    Mod+4 hotkey-overlay-title=null { focus-workspace "4"; }
-    Mod+5 hotkey-overlay-title=null { focus-workspace "5"; }
-    Mod+6 hotkey-overlay-title=null { focus-workspace "6"; }
-    Mod+7 hotkey-overlay-title=null { focus-workspace "7"; }
-    Mod+8 hotkey-overlay-title=null { focus-workspace "8"; }
-    Mod+9 hotkey-overlay-title=null { focus-workspace "9"; }
-    Mod+Ctrl+1 hotkey-overlay-title=null { move-column-to-workspace "1"; }
-    Mod+Ctrl+2 hotkey-overlay-title=null { move-column-to-workspace "2"; }
-    Mod+Ctrl+3 hotkey-overlay-title=null { move-column-to-workspace "3"; }
-    Mod+Ctrl+4 hotkey-overlay-title=null { move-column-to-workspace "4"; }
-    Mod+Ctrl+5 hotkey-overlay-title=null { move-column-to-workspace "5"; }
-    Mod+Ctrl+6 hotkey-overlay-title=null { move-column-to-workspace "6"; }
-    Mod+Ctrl+7 hotkey-overlay-title=null { move-column-to-workspace "7"; }
-    Mod+Ctrl+8 hotkey-overlay-title=null { move-column-to-workspace "8"; }
-    Mod+Ctrl+9 hotkey-overlay-title=null { move-column-to-workspace "9"; }
+    Mod+1 hotkey-overlay-title=null { focus-workspace "Ⅰ "; }
+    Mod+2 hotkey-overlay-title=null { focus-workspace "Ⅱ "; }
+    Mod+3 hotkey-overlay-title=null { focus-workspace "Ⅲ "; }
+    Mod+4 hotkey-overlay-title=null { focus-workspace "Ⅳ "; }
+    Mod+5 hotkey-overlay-title=null { focus-workspace "Ⅴ "; }
+    Mod+6 hotkey-overlay-title=null { focus-workspace "Ⅵ "; }
+    Mod+7 hotkey-overlay-title=null { focus-workspace "Ⅶ "; }
+    Mod+8 hotkey-overlay-title=null { focus-workspace "Ⅷ "; }
+    Mod+9 hotkey-overlay-title=null { focus-workspace "Ⅸ "; }
+    Mod+Ctrl+1 hotkey-overlay-title=null { move-column-to-workspace "Ⅰ "; }
+    Mod+Ctrl+2 hotkey-overlay-title=null { move-column-to-workspace "Ⅱ "; }
+    Mod+Ctrl+3 hotkey-overlay-title=null { move-column-to-workspace "Ⅲ "; }
+    Mod+Ctrl+4 hotkey-overlay-title=null { move-column-to-workspace "Ⅳ "; }
+    Mod+Ctrl+5 hotkey-overlay-title=null { move-column-to-workspace "Ⅴ "; }
+    Mod+Ctrl+6 hotkey-overlay-title=null { move-column-to-workspace "Ⅵ "; }
+    Mod+Ctrl+7 hotkey-overlay-title=null { move-column-to-workspace "Ⅶ "; }
+    Mod+Ctrl+8 hotkey-overlay-title=null { move-column-to-workspace "Ⅷ "; }
+    Mod+Ctrl+9 hotkey-overlay-title=null { move-column-to-workspace "Ⅸ "; }
 
     // #"Other"
     Mod+Ctrl+V hotkey-overlay-title="Wtype paste" { spawn-sh "wtype $(wl-paste)"; }
@@ -142,4 +143,7 @@ binds {
     Print hotkey-overlay-title="Screenshot" { spawn-sh "$HOME/.local/bin/wmenu-shot"; }
     Alt+Print hotkey-overlay-title="Screen record" { spawn-sh "$HOME/.local/bin/wmenu-rec"; }
     Ctrl+Print hotkey-overlay-title="Screen record region" { spawn-sh "$HOME/.local/bin/wmenu-rec -r"; }
+
+    // #"Noc"
+    Mod+Slash { spawn-sh "noctalia msg settings-toggle"; }
 }

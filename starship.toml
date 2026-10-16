@@ -64,3 +64,4 @@ deleted = "[x](bg:black red)"
 [git_state]
 format = ' [$state( $progress_current/$progress_total)]($style)'
 style = "bg:black fg:bright-black"
+

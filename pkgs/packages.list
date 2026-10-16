@@ -23,8 +23,8 @@ chafa
 cliphist
 cronie
 ddcutil
-dunst
 efibootmgr
+evtest
 exfat-utils
 eza
 fastfetch
@@ -49,21 +49,17 @@ grim
 grub
 grub-btrfs
 gvfs-smb
-hyprlock
 inotify-tools
 iwd
 jq
 lazygit
 lib32-mesa
 lib32-vulkan-radeon
-libreoffice-still
-libreoffice-still-zh-cn
 linux-firmware
 linux-zen
 linux-zen-headers
 localsend
 man-db
-matugen
 mediainfo
 mpc
 mpd
@@ -71,6 +67,7 @@ mpv
 neovim
 networkmanager
 niri
+noctalia
 noto-fonts-emoji
 npm
 nwg-look
@@ -114,7 +111,6 @@ unrar
 unzip
 uv
 vulkan-radeon
-waybar
 wayland-protocols
 wev
 wf-recorder

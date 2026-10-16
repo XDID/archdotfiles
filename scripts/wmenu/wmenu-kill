@@ -1,6 +1,15 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
-MENU="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 10)
+fi
 
-ps -u "$USER" -o pid=,comm= | "$MENU" -p "Kill " -l10 | awk '{print $1}' | xargs -r kill
+ps -u "$USER" -o pid=,comm= |
+    "$menu" "${menu_args[@]}" -p "Kill " |
+    awk '{print $1}' |
+    xargs -r kill

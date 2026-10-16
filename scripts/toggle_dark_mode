@@ -20,8 +20,10 @@ else
 fi
 
 kill "$SIGNAL" $(pgrep -f "foot --server")
-matugen json "/home/harunato/.config/matugen/colors/kanagawa/$MATUGEN_COLOR.json" -m $MATUGEN_COLOR
+# matugen json "/home/harunato/.config/matugen/colors/kanagawa/$MATUGEN_COLOR.json" -m $MATUGEN_COLOR
 gsettings set org.gnome.desktop.interface color-scheme "$GTK_MODE"
 gsettings set org.gnome.desktop.interface gtk-theme ""
 gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME"
-$HOME/.local/bin/set_wallpaper
+noctalia msg theme-mode-set "$MATUGEN_COLOR"
+noctalia msg wallpaper-random
+# $HOME/.local/bin/set_wallpaper

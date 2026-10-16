@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 
-menu="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 6)
+fi
 
 layouts=(
-    tile scroller grid monocle deck fair center_tile right_tile vertical_scroller vertical_tile vertical_grid vertical_deck vertical_fair dwindle
+    tile scroller grid monocle deck fair center_tile right_tile
+    vertical_scroller vertical_tile vertical_grid vertical_deck
+    vertical_fair dwindle
 )
 
 layout=$(
     printf '%s\n' "${layouts[@]}" |
     sort |
-    $menu -l 6 -p "Layout "
+    "$menu" "${menu_args[@]}" -p "Layout "
 )
 
-[ -z "$layout" ] && exit 0
+[[ -z "$layout" ]] && exit 0
 
-mmsg dispatch setlayout,$layout
+mmsg dispatch "setlayout,$layout"
 dunstify "Layout: $layout" -h string:x-dunst-stack-tag:layout

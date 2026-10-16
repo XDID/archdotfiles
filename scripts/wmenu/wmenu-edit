@@ -1,18 +1,25 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
 DIR="${1:-$HOME/.config}"
-MENU="$HOME/.local/bin/wmenu-color"
+
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 6)
+fi
 
 [ -d "$DIR" ] || {
-  notify-send -e "No such directory"
-  exit 1
+    notify-send -e "No such directory"
+    exit 1
 }
 
-FILE=$(fd . "$DIR" --type f | "$MENU" -l6 -p "Config ") || exit 1
+FILE=$(fd . "$DIR" --type f | "$menu" "${menu_args[@]}" -p "Config ") || exit 1
 
 if [ -n "${TERMINAL:-}" ]; then
-  "$TERMINAL" "${EDITOR:-nvim}" "$FILE"
+    "$TERMINAL" "${EDITOR:-nvim}" "$FILE"
 else
-  "${EDITOR:-nvim}" "$FILE"
+    "${EDITOR:-nvim}" "$FILE"
 fi

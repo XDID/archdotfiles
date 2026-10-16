@@ -1,26 +1,34 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 # use a dynamic menu to select the audio source for voice recording
+
 pgrep -x parec && pkill -x parec && exit 0
 
 RECORD_HOME="${HOME}/Record/Recordings"
 [ -d "$RECORD_HOME" ] || mkdir -p "$RECORD_HOME"
 
-menu="${HOME}/.local/bin/wmenu-color -l 5 -p"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 5)
+fi
 
 filename="${RECORD_HOME}/$(date +%Y-%m-%d_%H_%M_%S).wav"
 
 notifyStart() {
-    notify-send -e -u low -r 1258 "$(basename "$0")"  "录音开始: $(basename "$filename")"
+    notify-send -e -u low -r 1258 "$(basename "$0")" "录音开始: $(basename "$filename")"
 }
 
 notifyStop() {
     notify-send -e -u low -r 1258 "$(basename "$0")" "录音已停止"
-    rm -rf $HOME/.cache/audio_rec.log
+    rm -f "$HOME/.cache/audio_rec.log"
     pkill -RTMIN+13 waybar
 }
 
 setSource() {
-    local sources=$(pactl -f json list sources 2>/dev/null | jq -r '
+    local sources
+    sources=$(pactl -f json list sources 2>/dev/null | jq -r '
         .[] |
         if (.name | contains("output")) then
             "[音源] \(.name)"
@@ -28,14 +36,19 @@ setSource() {
             "[麦克风] \(.name)"
         end
     ')
+
     [ -z "$sources" ] && notify-send -t 1000 -e "No output" && exit 0
 
-    local apps=$(pactl -f json list sink-inputs 2>/dev/null | jq -r '
+    local apps
+    apps=$(pactl -f json list sink-inputs 2>/dev/null | jq -r '
         .[] | select(.corked == false and .mute == false) |
         "[应用音源] \(.index) \(.properties."application.name" // .properties."media.name")"
     ')
 
-    echo -e "${sources}\n${apps}" | sed '/^[[:space:]]*$/d' | sort | $menu 'Source '
+    printf '%s\n%s\n' "$sources" "$apps" |
+        sed '/^[[:space:]]*$/d' |
+        sort |
+        "$menu" "${menu_args[@]}" -p 'Source '
 }
 
 source="$(setSource)"
@@ -47,12 +60,11 @@ type=$(echo "$source" | awk '{print $1}')
 notifyStart
 trap notifyStop EXIT INT TERM
 
+echo ' AUD' > "$HOME/.cache/audio_rec.log"
+pkill -RTMIN+13 waybar
+
 if [ "$type" = "[应用音源]" ]; then
-    echo  AUD > $HOME/.cache/audio_rec.log
-    pkill -RTMIN+13 waybar
     parec --monitor-stream="$id" --file-format=wav "$filename"
 else
-    echo  AUD > $HOME/.cache/audio_rec.log
-    pkill -RTMIN+13 waybar
     parec --device="$id" --file-format=wav "$filename"
 fi

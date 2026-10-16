@@ -1,20 +1,33 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
-MENU="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 4 -i)
+fi
+
 NAME=${XDG_CURRENT_DESKTOP:-niri}
 
-SELECTION=$(printf "Lock\nSuspend\nReboot\nShutdown" | "$MENU" -l4 -i -p "$NAME ") || exit 0
+SELECTION=$(
+    printf "Lock\nSuspend\nReboot\nShutdown\n" |
+        "$menu" "${menu_args[@]}" -p "$NAME "
+) || exit 0
 
 case "$SELECTION" in
     "Lock")
-        hyprlock ;;
+        noctalia msg session lock
+        ;;
     "Suspend")
         systemctl suspend
-        hyprlock
+        noctalia msg session lock
         ;;
     "Reboot")
-        systemctl reboot ;;
+        systemctl reboot
+        ;;
     "Shutdown")
-        systemctl poweroff ;;
+        systemctl poweroff
+        ;;
 esac

@@ -1,11 +1,11 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 # swayimg script for wmenu confirmation to remove an image
 set -eu
 
 [ $# -ge 1 ] || exit 1
 target=$1
 
-# 1. 自动推导两个路径 (无论用户在哪个目录下触发，都能找到成对的文件)
+# 1. 自动推导两个路径
 if [[ "$target" == *".cache/wallpaper_thumbs"* ]]; then
     thumb_path="$target"
     orig_path="${target//.cache\/wallpaper_thumbs/Pictures\/Wallpapers}"
@@ -16,19 +16,28 @@ fi
 
 target_name=$(basename "$orig_path")
 short_name=$(printf '%s\n' "$target_name" |
-  awk '{if(length($0) > 80) print substr($0, 1, 35) "..." substr($0, length($0)-34, 35); else print $0}')
+    awk '{if(length($0) > 80) print substr($0, 1, 35) "..." substr($0, length($0)-34, 35); else print $0}')
 
-# 2. 只做一次 wmenu 确认
+# 2. 根据是否运行 Noctalia 选择菜单
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 6)
+fi
+
+# 3. 确认删除
 user_choice=$(printf "no\nyes" |
-  "$HOME/.local/bin/wmenu-color" -p "[$(basename "$0")] rm? $short_name ")
+    "$menu" "${menu_args[@]}" -p "[$(basename "$0")] rm? $short_name ")
 
 if [ "$user_choice" = "yes" ]; then
-  # 3. 一键删除两个文件（如果文件存在的话）
-  [ -f "$thumb_path" ] && rm -- "$thumb_path"
-  [ -f "$orig_path" ]  && rm -- "$orig_path"
-  
-  # pkill -SIGUSR1 swayimg
-  notify-send "swayimg" "$target_name and its thumbnail are removed"
+    # 4. 删除原图和缩略图
+    [ ! -f "$thumb_path" ] || rm -- "$thumb_path"
+    [ ! -f "$orig_path" ] || rm -- "$orig_path"
+
+    # pkill -SIGUSR1 swayimg
+    notify-send "swayimg" "$target_name and its thumbnail are removed"
 else
-  exit 1
+    exit 1
 fi

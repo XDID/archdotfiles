@@ -4,3 +4,5 @@ include "./window_rule.kdl"
 include "./keymap.kdl"
 include "./layer_rule.kdl"
 include "./matugen.kdl"
+
+include "noctalia.kdl"

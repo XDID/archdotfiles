@@ -1,9 +1,23 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
-MENU="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 10)
+fi
+
 VID_DIR="$HOME/Videos"
 
-file=$(fd -e mp4 -p -t f --search-path "$VID_DIR" | sort | sed "s|^$VID_DIR/||" | "$MENU" -p "Video " -l10) || exit 0
+file=$(
+    fd -e mp4 -p -t f --search-path "$VID_DIR" |
+        sort |
+        sed "s|^$VID_DIR/||" |
+        "$menu" "${menu_args[@]}" -p "Video "
+) || exit 0
+
+[[ -n "$file" ]] || exit 0
 
 mpv "$VID_DIR/$file"

@@ -22,7 +22,7 @@ result=$(printf '%s' "$result" | tr -d '\r\n')
 if [[ -n "$result" ]]; then
     case "$XDG_CURRENT_DESKTOP" in
         "niri")
-            exit 0
+            current_app=$(niri msg -j focused-window | jq -r '.app_id')
             ;;
         "mango")
             current_app=$(mmsg get focusing-client | jq -r '.appid')

@@ -1,0 +1,11 @@
+[brightness]
+enable_ddcutil     = true
+ignore_mmids       = []     # e.g. ["ACI-ROG_PG279Q-10220"] - skip in all ddcutil commands
+minimum_brightness = 0.0    # never let brightness drop below this floor (0.0 to 1.0)
+sync_all_monitors = false   # if set to true, makes every display have the same brightness
+backend = "ddcutil"
+
+[theme.templates.user.gtk-folder]
+input_path = '~/.config/matugen/templates/gtk-folder/recoloricons.sh'
+output_path = '~/.cache/matugen/recoloricons.sh'
+post_hook = 'bash ~/.cache/matugen/recoloricons.sh &'

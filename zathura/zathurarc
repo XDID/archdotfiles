@@ -3,7 +3,7 @@
 # @since 2023,2024,2025
 
 include bindings.rc
-include colors.rc
+include noctaliarc
 
 set font 'SarasaTermSCNerd 14'
 

@@ -9,6 +9,14 @@ PROTON="${HOME}/.local/share/Steam/compatibilitytools.d/GE-Proton11-1"
 
 STORE="steam"
 
+if pgrep -x noctalia >/dev/null 2>&1; then
+  MENU="noctalia"
+  MENU_ARGS=(dmenu)
+else
+  MENU="${HOME}/.local/bin/wmenu-color"
+  MENU_ARGS=(-l 10)
+fi
+
 die() {
   printf "Error: %s\n" "$*" >&2
   exit 1
@@ -67,7 +75,6 @@ make_bin() {
   exe="$2"
 
   file="${BIN_PATH}/${name}"
-
   game_dir="$(dirname "$(realpath "$exe")")"
 
   cat > "$file" <<EOF
@@ -88,7 +95,6 @@ EOF
 add_game() {
   [ -n "${name:-}" ] || die "missing -n"
   [ -n "${exe:-}" ] || die "missing -e"
-
   [ -f "$exe" ] || die "exe not found: $exe"
 
   id="${id:-$name}"
@@ -129,10 +135,7 @@ list_games() {
     alias="$(get_alias_from_toml "$toml")"
     id="$(get_id_from_toml "$toml")"
 
-    printf '%s\t%s\t%s\n' \
-      "$alias" \
-      "$name" \
-      "$id"
+    printf '%s\t%s\t%s\n' "$alias" "$name" "$id"
   done | column -t -s $'\t'
 }
 
@@ -141,10 +144,7 @@ menu_entries() {
     name="$(get_name_from_toml "$toml")"
     alias="$(get_alias_from_toml "$toml")"
 
-    printf '%s (%s)\t%s\n' \
-      "$alias" \
-      "$name" \
-      "$name"
+    printf '%s (%s)\t%s\n' "$alias" "$name" "$name"
   done
 }
 
@@ -177,9 +177,7 @@ run_game() {
     menu_entries |
       cut -f1 |
       sort |
-      "${HOME}/.local/bin/wmenu-color" \
-        -l 10 \
-        -p "Game "
+      "$MENU" "${MENU_ARGS[@]}" -p "Game "
   ) || exit 1
 
   name=$(
@@ -208,44 +206,39 @@ main() {
       -a)
         action="add"
         ;;
-
       -d)
         action="delete"
         ;;
-
       -l)
         action="list"
         ;;
-
       -r)
         action="run"
         ;;
-
       -n)
+        [ $# -ge 2 ] || die "missing value for -n"
         shift
         name="$1"
         ;;
-
       -e)
+        [ $# -ge 2 ] || die "missing value for -e"
         shift
         exe="$1"
         ;;
-
       -id)
+        [ $# -ge 2 ] || die "missing value for -id"
         shift
         id="$1"
         ;;
-
       -N)
+        [ $# -ge 2 ] || die "missing value for -N"
         shift
         alias="$1"
         ;;
-
       -h|--help)
         usage
         exit 0
         ;;
-
       *)
         die "unknown option: $1"
         ;;
@@ -255,22 +248,10 @@ main() {
   done
 
   case "$action" in
-    add)
-      add_game
-      ;;
-
-    delete)
-      delete_game
-      ;;
-
-    list)
-      list_games
-      ;;
-
-    run)
-      run_game
-      ;;
-
+    add)    add_game ;;
+    delete) delete_game ;;
+    list)   list_games ;;
+    run)    run_game ;;
     *)
       usage
       exit 1

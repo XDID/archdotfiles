@@ -10,5 +10,5 @@ prepend_dirs = [
 ]
 
 [flavor]
-dark  = "matugen"
-light = "matugen"
+dark = "noctalia"
+light = "noctalia"

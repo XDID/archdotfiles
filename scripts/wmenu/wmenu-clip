@@ -1,3 +1,27 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 
-cliphist list | $HOME/.local/bin/wmenu-color -p "clip " -l6 | cliphist decode | wl-copy
+set -o pipefail
+
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 6)
+fi
+
+selected=$(
+    cliphist list |
+        awk -F '\t' '{ print $1 "  " substr($0, index($0, "\t") + 1) }' |
+        "$menu" "${menu_args[@]}" -p "clip "
+) || exit 0
+
+[[ -n "$selected" ]] || exit 0
+
+# 提取剪切板编号，再从原始列表中取得对应条目解码
+id="${selected%% *}"
+
+cliphist list |
+    awk -F '\t' -v id="$id" '$1 == id { print; exit }' |
+    cliphist decode |
+    wl-copy

@@ -1,34 +1,50 @@
-#!/usr/bin/bash
-# capture - select output and audio source for screen casting via danymic menu
-# @depends wlr-randr xrandr(xorg) wl-recorder ffmpeg(xorg) wmenu dmenu(xorg)
+#!/usr/bin/env bash
+set -eu
 
-pgrep -x wf-recorder && pkill -x wf-recorder && exit 0
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 3)
+fi
+
+# capture - select output and audio source for screen casting
+# @depends wlr-randr xrandr wl-recorder ffmpeg wmenu dmenu
+
+if pgrep -x wf-recorder >/dev/null 2>&1; then
+    pkill -x wf-recorder
+    exit 0
+fi
 
 CAPTURE_HOME="${HOME}/Videos/Rec"
-[ -d "$CAPTURE_HOME" ] || mkdir -p $CAPTURE_HOME
+mkdir -p "$CAPTURE_HOME"
 
 fps=60
 filename="${CAPTURE_HOME}/$(date +%Y-%m-%d_%H_%M_%S)"
 extension="mp4"
+isMute="false"
+isRegion="false"
+source=""
 
 usage() {
     cat <<_EOF_
 USAGE
-        $(basename $0) [OPTION]...
-        Select output and audio source for screen casting via danymic menu.
-        Default fomart is mp4 in 30FPS
+    $(basename "$0") [OPTION]...
+    Select output and audio source for screen recording.
 OPTIONS
-        -m,--mkv    record in mkv
-        -M,--mute   record without audio
-        -r,--region record specific region
+    -m, --mkv      Record in MKV
+    -M, --mute     Record without audio
+    -r, --region   Record a selected region
 _EOF_
-
-exit 0
+    exit 0
 }
 
 notify() {
-    echo "${RED}${1}${RESET}"
-    [ "$XDG_SESSION_TYPE" != "tty" ] && notify-send -u "low" -e -r 666 "$(basename $0)" "$1"
+    echo -e "${RED:-}${1}${RESET:-}"
+    if [ "${XDG_SESSION_TYPE:-}" != "tty" ]; then
+        notify-send -u low -e -r 666 "$(basename "$0")" "$1"
+    fi
 }
 
 abort() {
@@ -39,90 +55,98 @@ abort() {
 }
 
 notifyStop() {
-    notify "Screening record stopped"
-    rm -rf $HOME/.cache/wf-record.log
-    pkill -RTMIN+14 waybar
+    notify "Screen recording stopped"
+    rm -f "$HOME/.cache/wf-record.log"
+    pkill -RTMIN+14 waybar 2>/dev/null || true
     exit 0
 }
 
-set_menu() {
-    menu="${HOME}/.local/bin/wmenu-color"
-}
-
 setOutput() {
-    wlr-randr \
-        | grep '^[^[:space:]]'\
-        | $menu -p "[output] " -l 3 \
-        | tr -d '()' \
-        | cut -d' ' -f-1
+    wlr-randr |
+        grep '^[^[:space:]]' |
+        "$menu" "${menu_args[@]}" -p "[output] " |
+        tr -d '()' |
+        cut -d' ' -f-1
 }
 
 setSource() {
     source="$(
         pactl list sources |
-        grep -E "Name.*output" |
-        cut -d " " -f 2 |
-        $menu -l3 -p "Output " |
-        awk '{print $1}'
+            grep -E 'Name.*output' |
+            awk '{print $2}' |
+            "$menu" "${menu_args[@]}" -p "Output "
     )"
 }
 
 startCapture() {
     output="$(setOutput)"
-    [ -z "$output" ] && abort "No output selected"
+    [ -n "$output" ] || abort "No output selected"
 
     if [ "$isMute" != "true" ]; then
         setSource
-        [ -z "$source" ] && abort "No audio source selected"
+        [ -n "$source" ] || abort "No audio source selected"
     else
         notify "No audio source included"
         source=""
     fi
 
-    if [ "$isRegion" != "true" ]; then
-      region=""
+    if [ "$isRegion" = "true" ]; then
+        region=$(slurp)
+        [ -n "$region" ] || abort "No region selected"
+        geometry_args=(-g "$region")
     else
-      region=$(slurp)
-      [ -z "$region" ] && abort "No region selected"
+        geometry_args=()
     fi
 
     notify "Screen recording started"
 
+    mkdir -p "$HOME/.cache"
+    echo " REC" > "$HOME/.cache/wf-record.log"
+    pkill -RTMIN+14 waybar 2>/dev/null || true
+
     trap notifyStop EXIT INT TERM
 
-    echo  REC > $HOME/.cache/wf-record.log
-    pkill -RTMIN+14 waybar
-    wf-recorder --framerate "$fps" \
-                --output "$output" \
-                --audio="$source" \
-                -c libx264rgb \
-                -g "$region" \
-                -f "${filename}.${extension}"
+    if [ -n "$source" ]; then
+        audio_args=(--audio="$source")
+    else
+        audio_args=()
+    fi
+
+    wf-recorder \
+        --framerate "$fps" \
+        --output "$output" \
+        "${audio_args[@]}" \
+        -c libx264rgb \
+        "${geometry_args[@]}" \
+        -f "${filename}.${extension}"
 }
 
-set_menu
+reg=$(printf 'Region\nScreen' | "$menu" "${menu_args[@]}" -p "Record Mode ") || exit 0
+[ -n "$reg" ] || exit 0
 
-reg=$(printf "Region\nScreen" | "$menu" -p "Record Mode ")
-if [ -z "$reg" ]; then
-    notifyStop
-fi
-
-if [[ $reg == "Region" ]]; then
+if [ "$reg" = "Region" ]; then
     isRegion="true"
-else
-    isRegion="false"
 fi
 
-if [ -z "$1" ]; then
-    startCapture
-else
-    while [ ! -z "$1" ]; do
-        case "$1" in
-            -m|--mkv) extension="mkv" ;;
-            -M|--mute) isMute="true" ;;
-            *) usage ;;
-        esac
-        shift
-    done
-    startCapture
-fi
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -m|--mkv)
+            extension="mkv"
+            ;;
+        -M|--mute)
+            isMute="true"
+            ;;
+        -r|--region)
+            isRegion="true"
+            ;;
+        -h|--help)
+            usage
+            ;;
+        *)
+            usage
+            ;;
+    esac
+    shift
+done
+
+startCapture

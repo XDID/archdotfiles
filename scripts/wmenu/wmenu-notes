@@ -1,53 +1,56 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
-MENU="$HOME/.local/bin/wmenu-color"
-DIR="${1:-$HOME/Documents/Notes}"
-safe_dir=$(printf '%s\n' "$DIR" | sed 's/[&/\]/\\&/g')
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 10)
+fi
 
+DIR="${1:-$HOME/Documents/Notes}"
 [ -d "$DIR" ] || mkdir -p "$DIR"
 
-# 构建列表：tag | filename | fullpath
+# 构建列表：tag | filename | relative path
 choice=$(
-  fd . "$DIR" -e md -t f | while read -r file; do
-    path=$(echo $file | sed "s/$safe_dir\///")
-    name=$(basename "$file")
+    fd -e md -t f . "$DIR" |
+        while IFS= read -r file; do
+            path="${file#"$DIR"/}"
+            name=$(basename "$file")
 
-    # 提取 tag
-    tags=$(rg -m1 '^tag:' "$file" 2>/dev/null | sed 's/^tag://')
-    [ -z "$tags" ] && tags="(no-tag)"
+            # 提取 tag
+            tags=$(rg -m1 '^tag:' "$file" 2>/dev/null | sed 's/^tag://')
+            [ -n "$tags" ] || tags="(no-tag)"
 
-    # 输出：用于显示 + 用于解析
-    printf "%s|%s|%s\n" "$tags" "$name" "$path"
-  done \
-  | sort \
-  | { printf "new\n"; cat; } \
-  | $MENU -l10 -p "Notes "
-) || exit 1
+            printf '%s|%s|%s\n' "$tags" "$name" "$path"
+        done |
+        sort |
+        { printf 'new\n'; cat; } |
+        "$menu" "${menu_args[@]}" -p "Notes "
+) || exit 0
 
-[ -z "$choice" ] && exit 0
+[ -n "$choice" ] || exit 0
 
-# 新建文件
+# 新建文件或选择现有文件
 if [ "$choice" = "new" ]; then
-  file="$DIR/$(date +%Y-%m-%d_%H_%M_%S).md"
+    file="$DIR/$(date +%Y-%m-%d_%H_%M_%S).md"
 else
-  if [[ "$choice" =~ "|" ]]; then
-    file="$DIR/$(echo $choice | cut -d "|" -f 3)"
-  else
-    file="$DIR/$choice"
-  fi
+    relative_path="${choice##*|}"
+    file="$DIR/$relative_path"
 fi
 
 # 确保后缀
 case "$file" in
-  *.md) ;;
-  *) file="$file.md" ;;
+    *.md) ;;
+    *) file="$file.md" ;;
 esac
 
-# 创建目录（仅在必要时）
 mkdir -p "$(dirname "$file")"
 
 footclient nvim "$file"
 
-# 清理空目录
-rmdir --ignore-fail-on-non-empty "$(dirname "$file")" 2>/dev/null || true
+# 清理空目录；不删除笔记根目录
+if [ "$(dirname "$file")" != "$DIR" ]; then
+    rmdir --ignore-fail-on-non-empty "$(dirname "$file")" 2>/dev/null || true
+fi

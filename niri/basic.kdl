@@ -51,19 +51,19 @@ output "HDMI-A-1" {
     }
 }
 
-workspace "stash"
-workspace "1"
-workspace "2"
-workspace "3"
-workspace "4"
-workspace "5"
-workspace "6"
-workspace "7"
-workspace "8"
-workspace "9"
+workspace "Stash"
+workspace "Ⅰ "
+workspace "Ⅱ "
+workspace "Ⅲ "
+workspace "Ⅳ "
+workspace "Ⅴ "
+workspace "Ⅵ "
+workspace "Ⅶ "
+workspace "Ⅷ "
+workspace "Ⅸ "
 
 layout {
-    // always-center-single-column
+    always-center-single-column
 
     gaps 0
     struts {
@@ -119,7 +119,7 @@ prefer-no-csd
 screenshot-path null
 
 animations {
-    off
+    on
     slowdown 1.5
 }
 

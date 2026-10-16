@@ -1,22 +1,32 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 
 WIKI_PATH_EN="/usr/share/doc/arch-wiki/html/en/"
 WIKI_PATH_ZH="/usr/share/doc/arch-wiki-zh-cn/html/zh-cn/"
 BROWSER="/usr/bin/firefox"
 
-menu="${HOME}/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 10 -i)
+fi
 
-LANG=$(printf "en\nzh" | $menu -p "LANG ") || exit 1
+LANG=$(printf "en\nzh\n" | "$menu" "${menu_args[@]}" -p "LANG ") || exit 1
+
 case "$LANG" in
     zh)
-        WIKI_PATH=$WIKI_PATH_ZH
+        WIKI_PATH="$WIKI_PATH_ZH"
         ;;
     *)
-        WIKI_PATH=$WIKI_PATH_EN
+        WIKI_PATH="$WIKI_PATH_EN"
         ;;
 esac
 
-selected_page="$(find "$WIKI_PATH" -type f \
-    | $menu -l 10 -i -p "$(basename "$0")")"
-# don't do anything if exiting wmenu without any input
-[ -n "$selected_page" ] && $BROWSER file://"$selected_page"
+selected_page=$(
+    find "$WIKI_PATH" -type f |
+        "$menu" "${menu_args[@]}" -p "$(basename "$0")"
+) || exit 0
+
+# Do nothing if the menu is dismissed without a selection.
+[[ -n "$selected_page" ]] && "$BROWSER" "file://$selected_page"

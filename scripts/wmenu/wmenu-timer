@@ -1,35 +1,53 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
-MENU="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 6)
+fi
+
 TARGET_FILE="/tmp/my_timer_target"
 PID_FILE="/tmp/my_timer_pid"
 BELL="$HOME/.local/share/audio/notify-l.mp3"
 
 notify() {
-    dunstify -a "Timer" \
-             -u low \
-             -h string:x-dunst-stack-tag:timer \
-             "$1" "$2"
+    notify-send -a "Timer" \
+        -u low \
+        -t 1500 \
+        "$1" "$2"
 }
 
 parse_to_seconds() {
     local input="$1"
+
     [[ "$input" =~ ^[0-9]+$ ]] && input="${input}m"
-    local calc_expr=$(echo "$input" | sed -E 's/h/*3600+/g; s/m/*60+/g; s/s/*1+/g')
-    echo $(( ${calc_expr}0 ))
+
+    # 支持 h、m、s，例如 1h30m、5m30s、45s
+    if [[ ! "$input" =~ ^([0-9]+h)?([0-9]+m)?([0-9]+s)?$ ]] ||
+        [[ ! "$input" =~ [0-9] ]]; then
+        return 1
+    fi
+
+    local hours=0 minutes=0 seconds=0
+    [[ "$input" =~ ([0-9]+)h ]] && hours="${BASH_REMATCH[1]}"
+    [[ "$input" =~ ([0-9]+)m ]] && minutes="${BASH_REMATCH[1]}"
+    [[ "$input" =~ ([0-9]+)s ]] && seconds="${BASH_REMATCH[1]}"
+
+    echo $((hours * 3600 + minutes * 60 + seconds))
 }
 
 seconds_to_fmt() {
     local total=$1
+    local h=$((total / 3600))
+    local m=$(((total % 3600) / 60))
+    local s=$((total % 60))
 
-    local h=$(( total / 3600 ))
-    local m=$(( (total % 3600) / 60 ))
-    local s=$(( total % 60 ))
-
-    if (( h > 0 )); then
+    if ((h > 0)); then
         printf "%dh:%02dm:%02ds\n" "$h" "$m" "$s"
-    elif (( m > 0 )); then
+    elif ((m > 0)); then
         printf "%dm:%02ds\n" "$m" "$s"
     else
         printf "%ds\n" "$s"
@@ -37,17 +55,24 @@ seconds_to_fmt() {
 }
 
 cleanup() {
-    rm -f "$TARGET_FILE" "$PID_FILE"
+    # 只清理属于当前计时器的文件
+    if [[ -f "$PID_FILE" ]] && [[ "$(cat "$PID_FILE")" == "$$" ]]; then
+        rm -f "$TARGET_FILE" "$PID_FILE"
+    fi
 }
 
 start_timer() {
-    if [ -f "$PID_FILE" ]; then
-        local choice=$(printf "yes\nno" | "$MENU" -p "Clean old timer?")
+    if [[ -f "$PID_FILE" ]]; then
+        local choice
+        choice=$(printf "yes\nno\n" | "$menu" "${menu_args[@]}" -p "Clean old timer?") || return 0
 
         case "$choice" in
-            "yes")
-                local old_pid=$(cat "$PID_FILE")
-                kill -TERM "$old_pid" 2>/dev/null || true
+            yes)
+                local old_pid
+                old_pid=$(cat "$PID_FILE")
+                if [[ "$old_pid" =~ ^[0-9]+$ ]]; then
+                    kill -TERM "$old_pid" 2>/dev/null || true
+                fi
                 ;;
             *)
                 return 0
@@ -55,55 +80,61 @@ start_timer() {
         esac
     fi
 
-    local input=$(echo "" | "$MENU" -p "Timer ")
-    [ -z "$input" ] && exit 0
+    local input
+    input=$(printf '\n' | "$menu" "${menu_args[@]}" -p "Timer ") || return 0
+    [[ -n "$input" ]] || return 0
 
-    echo $$ > "$PID_FILE"
-
-    local total_seconds=$(parse_to_seconds "$input")
-    if [ "$total_seconds" -eq 0 ]; then
+    local total_seconds
+    if ! total_seconds=$(parse_to_seconds "$input"); then
         notify "Timer" "Wrong time format"
-        exit 1
+        return 1
     fi
 
+    if ((total_seconds <= 0)); then
+        notify "Timer" "Wrong time format"
+        return 1
+    fi
+
+    echo "$$" > "$PID_FILE"
     echo "$(( $(date +%s) + total_seconds ))" > "$TARGET_FILE"
 
-    notify "Timer" "Timer start: $(seconds_to_fmt $total_seconds)"
+    notify "Timer" "Timer start: $(seconds_to_fmt "$total_seconds")"
 
-    trap 'cleanup' EXIT
+    trap cleanup EXIT
     trap 'notify "Timer" "Timer stopped"; exit 0' INT TERM
 
     sleep "$total_seconds" &
-    wait $!
+    wait "$!"
 
     notify "Timer" "Time up!"
-    [ -f "$BELL" ] && paplay "$BELL"
+    [[ -f "$BELL" ]] && paplay "$BELL" || true
 }
 
 query_timer() {
-    if [ ! -f "$TARGET_FILE" ]; then
+    if [[ ! -f "$TARGET_FILE" ]]; then
         notify "Timer" "No active timer"
         return
     fi
 
-    local target=$(cat "$TARGET_FILE")
-    local now=$(date +%s)
-    local rem=$(( target - now ))
+    local target now rem
+    target=$(cat "$TARGET_FILE")
+    now=$(date +%s)
+    rem=$((target - now))
 
-    if [ "$rem" -le 0 ]; then
+    if ((rem <= 0)); then
         notify "Timer" "Almost done..."
     else
-        notify "Timer" "Remaining: $(seconds_to_fmt $rem)"
+        notify "Timer" "Remaining: $(seconds_to_fmt "$rem")"
     fi
 }
 
-if [ $# -eq 0 ]; then
+if [[ $# -eq 0 ]]; then
     echo "Usage: $0 [-t] [-q]"
     exit 1
 fi
 
 while getopts "tq" opt; do
-    case $opt in
+    case "$opt" in
         t) start_timer ;;
         q) query_timer ;;
         *) exit 1 ;;

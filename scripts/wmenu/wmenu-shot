@@ -1,27 +1,39 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -eu
 
-MENU="$HOME/.local/bin/wmenu-color"
+if pgrep -x noctalia >/dev/null 2>&1; then
+    menu="noctalia"
+    menu_args=(dmenu)
+else
+    menu="$HOME/.local/bin/wmenu-color"
+    menu_args=(-l 4)
+fi
 
 shot_screen() {
     grim -
 }
 
 shot_region() {
-    grim -g "$(slurp)" -
+    region=$(slurp) || return 1
+    [ -n "$region" ] || return 1
+    grim -g "$region" -
 }
 
 shot_window() {
-    read x y w h <<< $(
+    read -r x y w h <<< "$(
         mmsg -g -x | awk '
             $2 == "x"      {x=int($3)}
             $2 == "y"      {y=int($3)}
             $2 == "width"  {w=int($3)}
             $2 == "height" {h=int($3)}
-            END {print x, y, w, h}
+            END {
+                if (x != "" && y != "" && w > 0 && h > 0)
+                    print x, y, w, h
+            }
         '
-    )
+    )"
 
+    [[ -n "${x:-}" && -n "${y:-}" && -n "${w:-}" && -n "${h:-}" ]] || return 1
     grim -g "${x},${y} ${w}x${h}" -
 }
 
@@ -33,7 +45,10 @@ open_pin() {
     tee >(wl-copy) | swayimg -
 }
 
-choice=$(printf "Screen\nApplication\nRegion\nPin" | "$MENU" -p "Screenshot ")
+choice=$(
+    printf "Screen\nApplication\nRegion\nPin\n" |
+        "$menu" "${menu_args[@]}" -p "Screenshot "
+) || exit 0
 
 case "$choice" in
     Screen)
@@ -49,6 +64,6 @@ case "$choice" in
         shot_region | open_pin
         ;;
     *)
-        exit 1
+        exit 0
         ;;
 esac
