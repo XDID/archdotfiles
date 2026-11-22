@@ -16,7 +16,7 @@ else
     notify-send -a "XREMAP" \
              -u low \
              -t 1500 \
-             "XREMAP O"
+             "XREMAP ON"
 fi
 
 pkill -RTMIN+17 waybar

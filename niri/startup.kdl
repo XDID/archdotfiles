@@ -16,7 +16,7 @@ spawn-sh-at-startup "/usr/bin/xhost +si:localuser:root"
 // emacs server
 // spawn-at-startup "emacs" "--daemon"
 // temp mission for thunderbird got a bug
-spawn-sh-at-startup "/home/harunato/.local/bin/remove-thunderbird"
+// spawn-sh-at-startup "/home/harunato/.local/bin/remove-thunderbird"
 spawn-at-startup "/usr/bin/noctalia"
 // wallpaper
 // spawn-at-startup "awww-daemon"
