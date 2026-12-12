@@ -1,0 +1,51 @@
+[[window_rule]]
+match.is_alone = true
+default_maximize = true
+
+[[window_rule]]
+match.app_id= [
+"steam",
+"org.gnome.Nautilus",
+"com.gabm.satty",
+"swayimg",
+"spotify",
+"wallpaper_selector",
+"localsend",
+"floatterm",
+"satty",
+"clash-verge",
+"btrfs-assistant",
+"dev.noctalia.Noctalia",
+"mpv"
+]
+default_floating = true
+default_floating_size = { width = 0.5, height = 0.6 }
+
+[[window_rule]]
+match.title = [
+".*足迹.*"
+]
+match.app_id = [
+"^firefox$"
+]
+default_floating = true
+default_floating_size = { width = 0.5, height = 0.6 }
+
+[[window_rule]]
+match.title = [
+".*隐私浏览"
+]
+match.app_id = [
+"^firefox$"
+]
+border_color_focused = "#994444"
+border_color_unfocused = "#994444"
+
+[[scratchpad]]
+name = "terminal"
+spawn_when_empty = "footclient -a floatterm tmux new-session -A"
+hide_when_empty = true
+[[window_rule]]
+match.app_id = "^floatterm$"
+default_scratchpad = "terminal"
+default_floating = true

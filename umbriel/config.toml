@@ -1,0 +1,15 @@
+[include]
+files = [
+    "startup.toml",
+    "basic.toml",
+    "keymap.toml",
+    "layer_rule.toml",
+    "window_rule.toml",
+    "appearance.toml",
+    "animation.toml"
+]
+
+[include.optional]
+files = [
+  "noctalia.toml",
+]

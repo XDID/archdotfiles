@@ -21,6 +21,7 @@ btrfs-progs
 calcurse
 chafa
 cliphist
+cmake
 cronie
 ddcutil
 efibootmgr
@@ -33,7 +34,6 @@ fcitx5-configtool
 fcitx5-gtk
 fcitx5-qt
 fcitx5-rime
-fcitx5-vinput
 fd
 file-roller
 firefox
@@ -59,6 +59,7 @@ lib32-vulkan-radeon
 linux-firmware
 linux-zen
 linux-zen-headers
+llvm
 localsend
 man-db
 mediainfo
@@ -104,6 +105,7 @@ starship
 steam
 sudo
 swayimg
+telegram-desktop
 thunderbird
 tmux
 tree
@@ -122,7 +124,6 @@ wireplumber
 wl-clipboard
 wl-clip-persist
 wlr-randr
-wmenu
 wtype
 xdg-desktop-portal-gnome
 xdg-desktop-portal-wlr

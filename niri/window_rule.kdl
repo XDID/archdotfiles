@@ -6,7 +6,16 @@ window-rule {
 
 // floating and center some window
 window-rule {
-    // match app-id="steam"
+    match app-id=".*隐私浏览"
+    border {
+        active-color   "#760000"
+        inactive-color "#1f0000"
+        urgent-color   "#c30000"
+    }
+}
+
+window-rule {
+    match app-id="steam"
     match app-id="org.gnome.Nautilus"
     match app-id="com.gabm.satty"
     match app-id="swayimg"
@@ -32,6 +41,12 @@ window-rule {
     default-floating-position x=0 y=228 relative-to="top"
     default-column-width { fixed 2559; }
     default-window-height { fixed 1440; }
+}
+
+window-rule {
+    match app-id="steam"
+    open-floating true
+    default-floating-position x=0 y=0 relative-to="top"
 }
 
 window-rule {

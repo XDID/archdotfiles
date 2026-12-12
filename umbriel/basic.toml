@@ -1,0 +1,86 @@
+[general]
+mod_key = "Super"
+xwayland = true
+xwayland_native_resolution = false
+xwayland_xsettings = true
+xwayland_primary_output = ""
+focus_on_activate = false
+attach_modal_dialogs = true
+honor_restored_maximize = false
+
+[environment]
+LANG="zh_CN.UTF-8"
+LC_CTYPE="en_US.UTF-8"
+LC_MESSAGES="zh_CN.UTF-8"
+XMODIFIERS ="@im=fcitx"
+QT_IM_MODULES="fcitx"
+QT_QPA_PLATFORMTHEME="gtk3"
+TERMINAL="footclient"
+HOME="/home/harunato"
+PATH="/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/harunato/Go/bin:/home/harunato/.local/bin:/home/harunato/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:/home/harunato/.cargo/bin"
+
+
+[input.cursor]
+theme = "breeze_cursors"
+size = 28
+hardware_cursor = true
+follows_focus = false
+warp_on_open = false
+hide_when_typing = false
+hide_timeout_ms = 0
+hide_on_touch = true
+
+[input.keyboard]
+layout = ""
+variant = ""
+options = ""
+model = ""
+repeat_rate = 100
+repeat_delay = 300
+numlock_toggle = true
+track_layout = "global"
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+left_handed = false
+
+[input.mouse]
+natural_scroll = false
+left_handed = false
+sensitivity = 1.0
+accel_profile = "flat"
+
+[output.HDMI-A-1]
+mode = "3840x2160@60.000"
+position = [0, 0]
+scale = 1.5
+focus_at_startup = true
+
+[overview]
+zoom = 0.5
+scroll_factor_horizontal = 1.0
+scroll_factor_vertical = 1.0
+background_blur = true
+workspace_wallpaper = true
+shortcuts = true
+titles = true
+close_buttons = true
+shortcut_keys = "1234567890"
+
+[layout]
+gap = 0
+extent_presets = [0.33333,0.5,0.6666 ]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_underfull_strip = true
+center_focused = "never"
+center_on_overview_select = false
+scroll_step = 60
+
+[layout.struts]
+left  = 0
+right = 0
+top   = 0
+bottom = 0

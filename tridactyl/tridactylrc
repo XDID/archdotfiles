@@ -58,7 +58,8 @@ bind --mode=normal N findnext --search-from-view --reverse
 bind --mode=normal gn findselect
 bind --mode=normal gN composite findnext --search-from-view --reverse; findselect
 bind --mode=normal ,<Space> nohlsearch
-bind --mode=visual S composite js document.getSelection().toString() | fillcmdline open search
+bind --mode=visual S composite js document.getSelection().toString() | fillcmdline tabopen search
+bind --mode=visual s composite js document.getSelection().toString() | fillcmdline open search
 " input
 bind --mode=normal gi focusinput
 bind --mode=visual gi focusinput

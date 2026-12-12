@@ -1,0 +1,12 @@
+[general]
+autostart = [
+    "noctalia",
+    "wl-paste --watch cliphist store",
+    "fcitx5 -d",
+    "clash-verge",
+    "steam",
+    "pgrep xremap || echo 0411 | sudo -S NIRI_SOCKET=\"$NIRI_SOCKET\" xremap --watch=config,device /home/harunato/.config/xremap/config.yml",
+    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=niri & /usr/lib/xdg-desktop-portal-gnome",
+    "/home/harunato/.local/bin/foots",
+    "/usr/bin/xhost +si:localuser:root"
+]
